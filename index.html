@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ninho Pro — Acompanhamento da Gestação</title>
+  <meta name="description" content="Acompanhamento completo da gestação: desenvolvimento semanal, exames, nutrição, triagem de sintomas e modo casal." />
+  <meta name="theme-color" content="#e11d62" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Ninho Pro" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #fff7f9;
+      --surface: #ffffff;
+      --surface-soft: #fff0f4;
+      --text: #1f1924;
+      --muted: #695d72;
+      --border: #f0dce3;
+      --primary: #e11d62;
+      --primary-dark: #be1250;
+      --primary-soft: #ffe4ee;
+      --accent: #7c3aed;
+      --accent-soft: #f3e8ff;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --shadow: 0 8px 24px rgba(120, 30, 70, 0.08);
+      --radius: 18px;
+      --font-scale: 1;
+    }
+
+    [data-theme="dark"] {
+      --bg: #131118;
+      --surface: #1d1926;
+      --surface-soft: #272133;
+      --text: #f7f2fa;
+      --muted: #b2a6bf;
+      --border: #332a42;
+      --primary: #f43f7e;
+      --primary-dark: #e11d62;
+      --primary-soft: rgba(244, 63, 126, 0.16);
+      --accent: #a78bfa;
+      --accent-soft: rgba(167, 139, 250, 0.16);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { font-size: calc(16px * var(--font-scale)); }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: calc(86px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+    }
+    .header-row {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar-dot {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #f43f7e, #be1250);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.15;
+    }
+    .brand small {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .role-switch {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .role-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    .role-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .tab-panel { display: none; animation: fadeIn 0.18s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-hero {
+      background: linear-gradient(135deg, #e11d62 0%, #9333ea 100%);
+      color: #fff;
+      border: none;
+    }
+    .card-hero.partner-mode {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+    }
+    .card-hero .muted { color: rgba(255,255,255,0.85); }
+
+    h2 { margin: 0 0 8px; font-size: 1.12rem; }
+    h3 { margin: 0 0 8px; font-size: 0.98rem; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.red { background: var(--red-soft); color: var(--red); }
+    .pill.purple { background: var(--accent-soft); color: var(--accent); }
+    .pill.white { background: rgba(255,255,255,0.2); color: #fff; }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.24);
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #fff;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.16s ease;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.secondary { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn.green { background: var(--green); color: #fff; }
+    .btn.red { background: var(--red); color: #fff; }
+    .btn.purple { background: var(--accent); color: #fff; }
+    .btn.small { padding: 7px 11px; font-size: 0.8rem; border-radius: 10px; }
+    .btn.block { width: 100%; }
+
+    label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      font-size: 16px; /* Prevents iOS auto-zoom */
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    .field { margin-bottom: 10px; }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .stat-box strong { display: block; font-size: 1.12rem; }
+    .stat-box span { font-size: 0.78rem; color: var(--muted); }
+
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--bg);
+    }
+    .list-item.done { opacity: 0.72; }
+
+    .water-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .cup-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 10px 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cup-btn.filled {
+      background: #0ea5e9;
+      border-color: #0284c7;
+      color: #fff;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      background: var(--bg);
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .alert-box {
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+    .alert-box.red { background: var(--red-soft); border-color: var(--red); }
+    .alert-box.amber { background: var(--amber-soft); border-color: var(--amber); }
+    .alert-box.green { background: var(--green-soft); border-color: var(--green); }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 2px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .nav-btn .ico { font-size: 1.2rem; line-height: 1; }
+    .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+
+    .subtabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+    .subtab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .subtab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(92px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #1f1924;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.22s ease;
+      z-index: 80;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 10, 22, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+
+    .color-dots { display: flex; gap: 8px; flex-wrap: wrap; }
+    .color-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+    }
+    .color-dot.selected { border-color: var(--text); transform: scale(1.1); }
+
+    .install-banner {
+      display: none;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .install-banner.show { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    @media print {
+      .app-header, .bottom-nav, .no-print { display: none !important; }
+      body { background: #fff; color: #000; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PIN Lock Modal -->
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal-card" style="text-align:center;">
+      <div style="font-size:2rem;margin-bottom:6px;">🔒</div>
+      <h2>Ninho Pro Protegido</h2>
+      <p class="muted">Digite o PIN de 4 dígitos para acessar os dados da gestação.</p>
+      <div class="field">
+        <input id="pinUnlockInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center;font-size:1.5rem;letter-spacing:0.4em;" />
+      </div>
+      <p id="pinError" style="color:var(--red);font-size:0.84rem;display:none;">PIN incorreto. Tente novamente.</p>
+      <button class="btn block" onclick="unlockApp()">Desbloquear</button>
+    </div>
+  </div>
+
+  <!-- SOS Apoio Rápido Modal -->
+  <div id="sosModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="between" style="margin-bottom:10px;">
+        <h2 style="margin:0;">🚨 SOS Apoio & Emergência</h2>
+        <button class="btn secondary small" onclick="closeSos()">Fechar</button>
+      </div>
+      <div id="sosContent"></div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-row">
+      <div class="brand">
+        <div id="headerAvatar" class="avatar-dot">NP</div>
+        <div>
+          <h1 id="headerTitle">Ninho Pro</h1>
+          <small id="headerSub">Carregando datação...</small>
+        </div>
+      </div>
+      <div class="row">
+        <div class="role-switch" role="group" aria-label="Modo de perfil">
+          <button id="roleGestante" class="role-btn active" onclick="setRole('gestante')">🤰 Gestante</button>
+          <button id="roleParceiro" class="role-btn" onclick="setRole('parceiro')">🤝 Parceiro</button>
+        </div>
+        <button class="btn red small" onclick="openSos()">🚨 SOS</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Native PWA Install Banner (appears automatically on Android Chrome when hosted on HTTPS) -->
+    <div id="installBanner" class="install-banner no-print">
+      <div>
+        <strong>📲 Instalar Ninho Pro no celular</strong>
+        <div class="muted">Funciona offline e com ícone na tela inicial.</div>
+      </div>
+      <button class="btn purple small" onclick="triggerPwaInstall()">Instalar agora</button>
+    </div>
+
+    <!-- TAB 1: INÍCIO -->
+    <section id="tab-home" class="tab-panel active">
+      <div id="heroCard" class="card card-hero">
+        <div class="between">
+          <div>
+            <span id="heroBadge" class="pill white">1º Trimestre</span>
+            <h2 id="heroWeekTitle" style="font-size:1.55rem;margin:8px 0 2px;">6 semanas e 1 dia</h2>
+            <p id="heroDppText" class="muted" style="margin:0;">DPP: 24/08/2027 • Virada às terças-feiras</p>
+          </div>
+          <div style="text-align:right;">
+            <div id="heroFruitEmoji" style="font-size:2.4rem;line-height:1;">🫘</div>
+            <small id="heroSizeText" class="muted">~0,47 cm</small>
+          </div>
+        </div>
+        <div class="progress-track"><div id="heroProgress" class="progress-fill" style="width:15%;"></div></div>
+        <div class="between" style="font-size:0.8rem;">
+          <span id="heroPercent">15% concluído</span>
+          <span id="heroDaysLeft">Faltam ~237 dias</span>
+        </div>
+      </div>
+
+      <!-- Partner Mission Card (visible in Parceiro mode) -->
+      <div id="partnerMissionCard" class="card" style="display:none;border-color:var(--accent);">
+        <div class="between">
+          <h3>🤝 Missões do Parceiro nesta fase</h3>
+          <span class="pill purple">Modo Casal</span>
+        </div>
+        <div id="partnerMissionList"></div>
+      </div>
+
+      <!-- Week Explorer -->
+      <div class="card">
+        <div class="between" style="margin-bottom:8px;">
+          <h3>🌱 Explorador Semanal</h3>
+          <button class="btn secondary small" onclick="resetExplorerToCurrent()">Voltar à semana atual</button>
+        </div>
+        <div class="between" style="margin-bottom:6px;">
+          <strong id="explorerLabel">Semana 6</strong>
+          <span id="explorerDates" class="muted"></span>
+        </div>
+        <input id="weekSlider" type="range" min="4" max="40" value="6" oninput="renderExplorer(Number(this.value))" style="padding:0;accent-color:var(--primary);" />
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="stat-box">
+            <span>Desenvolvimento do bebê</span>
+            <strong id="explorerBabySize" style="font-size:0.96rem;margin-top:2px;"></strong>
+            <p id="explorerBabyDesc" class="muted" style="margin:6px 0 0;"></p>
+          </div>
+          <div class="stat-box">
+            <span>Corpo da gestante & foco</span>
+            <strong id="explorerMomFocus" style="font-size:0.96rem;margin-top:2px;"></strong>
+            <p id="explorerMomDesc" class="muted" style="margin:6px 0 0;"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick summary widgets -->
+      <div class="grid-3">
+        <div class="card" style="margin-bottom:0;cursor:pointer;" onclick="switchTab('exams')">
+          <span class="muted">Próximo exame</span>
+          <strong id="homeNextExam" style="display:block;margin-top:4px;font-size:0.95rem;">Nenhum agendado</strong>
+        </div>
+        <div class="card" style="margin-bottom:0;cursor:pointer;" onclick="switchTab('nutrition')">
+          <span class="muted">Água hoje</span>
+          <strong id="homeWaterStat" style="display:block;margin-top:4px;font-size:0.95rem;">0 / 2.500 ml</strong>
+        </div>
+        <div class="card" style="margin-bottom:0;cursor:pointer;" onclick="switchTab('symptoms')">
+          <span class="muted">Registros no diário</span>
+          <strong id="homeSymptomCount" style="display:block;margin-top:4px;font-size:0.95rem;">0 registros</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EXAMES & AGENDA -->
+    <section id="tab-exams" class="tab-panel">
+      <div class="subtabs">
+        <button id="exSubAgenda" class="subtab active" onclick="setExamSubtab('agenda')">📅 Minhas Marcações</button>
+        <button id="exSubChecklist" class="subtab" onclick="setExamSubtab('checklist')">✅ Checklist Pré-Natal</button>
+      </div>
+
+      <div id="examsAgendaView">
+        <div class="card">
+          <div class="between" style="margin-bottom:10px;">
+            <h2>Agendar Exame ou Consulta</h2>
+            <button class="btn secondary small" onclick="exportAllExamsIcs()">📆 Exportar todos (.ics)</button>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="examTitle">Exame / Consulta</label>
+              <input id="examTitle" placeholder="Ex: Ultrassom Morfológico 1º Tri" />
+            </div>
+            <div class="field">
+              <label for="examDate">Data</label>
+              <input id="examDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="examTime">Horário</label>
+              <input id="examTime" type="time" value="08:00" />
+            </div>
+            <div class="field">
+              <label for="examPlace">Clínica / Local</label>
+              <input id="examPlace" placeholder="Ex: Clínica Genesis" />
+            </div>
+            <div class="field">
+              <label for="examCoverage">Cobertura</label>
+              <select id="examCoverage">
+                <option value="Plano">Plano de Saúde</option>
+                <option value="SUS">SUS</option>
+                <option value="Particular">Particular</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="examCost">Custo estimado (R$)</label>
+              <input id="examCost" type="number" step="0.01" min="0" placeholder="0,00" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="examNotes">Preparo / Observações</label>
+            <input id="examNotes" placeholder="Ex: Jejum 8h, levar ultrassom anterior..." />
+          </div>
+          <button class="btn block" onclick="addExam()">+ Salvar Marcação</button>
+        </div>
+
+        <div class="card">
+          <div class="between" style="margin-bottom:10px;">
+            <h3>Resumo Financeiro & Filtro</h3>
+            <strong id="examTotalCost" class="pill purple">Total: R$ 0,00</strong>
+          </div>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <input id="examSearch" placeholder="Buscar exame ou clínica..." oninput="renderExams()" />
+            <select id="examFilter" onchange="renderExams()">
+              <option value="all">Todos os status</option>
+              <option value="pending">Pendentes</option>
+              <option value="done">Realizados</option>
+              <option value="SUS">Somente SUS</option>
+              <option value="Plano">Somente Plano</option>
+              <option value="Particular">Somente Particular</option>
+            </select>
+          </div>
+          <div id="examsList"></div>
+        </div>
+      </div>
+
+      <div id="examsChecklistView" style="display:none;">
+        <div class="card">
+          <h2>Checklist Pré-Natal (Datas Calculadas)</h2>
+          <p class="muted">Janelas estimadas automaticamente a partir da datação do ultrassom. Toque em "Agendar" para enviar direto para sua agenda.</p>
+          <div id="prenatalChecklist"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: NUTRIÇÃO & HÁBITOS -->
+    <section id="tab-nutrition" class="tab-panel">
+      <div class="card">
+        <div class="between">
+          <div>
+            <h2>💧 Hidratação de Hoje</h2>
+            <p class="muted" style="margin:0;">Meta sugerida: 10 copos de 250 ml (2,5 L)</p>
+          </div>
+          <strong id="waterMlBadge" class="pill">0 ml</strong>
+        </div>
+        <div id="waterGrid" class="water-grid"></div>
+        <div class="row">
+          <button class="btn secondary small" onclick="setWater(0)">Zerar hoje</button>
+          <button class="btn small" onclick="addWaterCup()">+ 1 copo (250 ml)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🥗 Checklist Diário da Gestante</h2>
+        <div id="dailyHabitsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom:8px;">
+          <h2>🍽️ Guia Nutricional por Trimestre</h2>
+          <select id="nutriTrimSelect" onchange="renderNutritionGuide()" style="width:auto;">
+            <option value="1">1º Trimestre (1–13s)</option>
+            <option value="2">2º Trimestre (14–27s)</option>
+            <option value="3">3º Trimestre (28–40s)</option>
+          </select>
+        </div>
+        <div id="nutritionGuideBody"></div>
+      </div>
+
+      <div class="card">
+        <h3>⚠️ Cuidados de Segurança Alimentar</h3>
+        <ul style="margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:0.9rem;">
+          <li>Evitar carnes, ovos e peixes crus ou malpassados (sushi cru, gema mole).</li>
+          <li>Preferir laticínios pasteurizados e higienizar bem frutas, verduras e legumes.</li>
+          <li>Moderar cafeína (em geral até ~200 mg/dia) e evitar álcool completamente.</li>
+          <li>Qualquer suplementação (ácido fólico, metilfolato, ferro, ômega-3) deve seguir prescrição do pré-natal.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- TAB 4: SINTOMAS & DIÁRIO -->
+    <section id="tab-symptoms" class="tab-panel">
+      <div class="alert-box red">
+        <strong>🚨 Sinais de alerta (avaliação imediata):</strong>
+        <div style="font-size:0.86rem;margin-top:4px;">Sangramento vaginal vivo, dor abdominal forte/persistente, febre ≥ 37,8 °C, vômitos que impedem hidratação, perda de líquido, visão turva ou dor de cabeça intensa, ou redução marcada dos movimentos fetais (mais adiante).</div>
+      </div>
+
+      <div class="card">
+        <h2>📝 Registrar Sintoma (Triagem Automática)</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="symType">Sintoma principal</label>
+            <select id="symType">
+              <option value="Enjoo / Náusea leve">Enjoo / Náusea leve</option>
+              <option value="Cansaço / Sonolência">Cansaço / Sonolência</option>
+              <option value="Sensibilidade nos seios">Sensibilidade nos seios</option>
+              <option value="Cólica leve sem sangramento">Cólica leve sem sangramento</option>
+              <option value="Azia / Refluxo">Azia / Refluxo</option>
+              <option value="Dor lombar / Inchaço leve">Dor lombar / Inchaço leve</option>
+              <option value="Vômitos frequentes (sem segurar líquidos)">Vômitos frequentes (sem segurar líquidos)</option>
+              <option value="Dor abdominal moderada persistente">Dor abdominal moderada persistente</option>
+              <option value="Sangramento vaginal">Sangramento vaginal</option>
+              <option value="Febre ≥ 37,8 °C">Febre ≥ 37,8 °C</option>
+              <option value="Dor de cabeça intensa / Visão turva">Dor de cabeça intensa / Visão turva</option>
+              <option value="Perda de líquido">Perda de líquido</option>
+              <option value="Outro sintoma">Outro sintoma</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="symSeverity">Intensidade</label>
+            <select id="symSeverity">
+              <option value="leve">Leve</option>
+              <option value="moderada">Moderada</option>
+              <option value="forte">Forte / Intensa</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="symNotes">Detalhes (horário, o que melhorou/piorou)</label>
+          <textarea id="symNotes" rows="2" placeholder="Ex: Enjoo pela manhã ao acordar, melhorou após bolacha água e sal..."></textarea>
+        </div>
+        <button class="btn block" onclick="addSymptom()">Registrar & Avaliar Triagem</button>
+      </div>
+
+      <div id="lastTriageBox" style="display:none;"></div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <h3>🩺 Dossiê da Consulta</h3>
+          <div class="row">
+            <button class="btn green small" onclick="copyDossier()">📋 Copiar p/ WhatsApp</button>
+            <button class="btn secondary small" onclick="window.print()">🖨️ PDF</button>
+          </div>
+        </div>
+        <p class="muted" style="margin-bottom:8px;">Perguntas sugeridas para levar ao obstetra nesta semana:</p>
+        <ul id="smartQuestions" style="margin:0 0 12px;padding-left:18px;font-size:0.88rem;"></ul>
+        <div id="symptomsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: CONFIGURAÇÕES -->
+    <section id="tab-settings" class="tab-panel">
+      <!-- 1. Conta do Usuário & Perfil -->
+      <div class="card">
+        <h2>👤 Conta do Usuário & Perfil</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cfgMomName">Nome da Gestante</label>
+            <input id="cfgMomName" placeholder="Ex: Carla Beatriz" />
+          </div>
+          <div class="field">
+            <label for="cfgPartnerName">Nome do Parceiro(a)</label>
+            <input id="cfgPartnerName" placeholder="Ex: Paulo" />
+          </div>
+          <div class="field">
+            <label for="cfgBabyNick">Apelido do Bebê</label>
+            <input id="cfgBabyNick" placeholder="Ex: Nosso Bebê / Sementinha" />
+          </div>
+          <div class="field">
+            <label for="cfgEmail">E-mail de referência</label>
+            <input id="cfgEmail" type="email" placeholder="seuemail@exemplo.com" />
+          </div>
+          <div class="field">
+            <label for="cfgDefaultRole">Perfil padrão ao abrir</label>
+            <select id="cfgDefaultRole">
+              <option value="gestante">Gestante</option>
+              <option value="parceiro">Parceiro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Cor do Avatar</label>
+            <div id="avatarColors" class="color-dots"></div>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+        <h3>🩺 Dados do Pré-Natal & Emergência</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cfgUsgDate">Data do Ultrassom de referência</label>
+            <input id="cfgUsgDate" type="date" />
+          </div>
+          <div class="field">
+            <label for="cfgUsgWeeks">Semanas no exame</label>
+            <input id="cfgUsgWeeks" type="number" min="4" max="39" />
+          </div>
+          <div class="field">
+            <label for="cfgUsgDays">Dias extras no exame (0–6)</label>
+            <input id="cfgUsgDays" type="number" min="0" max="6" />
+          </div>
+          <div class="field">
+            <label for="cfgDoctor">Obstetra</label>
+            <input id="cfgDoctor" placeholder="Dr(a). Nome" />
+          </div>
+          <div class="field">
+            <label for="cfgDoctorPhone">Telefone / WhatsApp do Obstetra</label>
+            <input id="cfgDoctorPhone" type="tel" placeholder="(98) 99999-9999" />
+          </div>
+          <div class="field">
+            <label for="cfgHospital">Maternidade de referência</label>
+            <input id="cfgHospital" placeholder="Ex: Hospital / Maternidade" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:6px;">
+          <div class="field">
+            <label for="cfgPin">Bloqueio por PIN (4 dígitos — vazio desativa)</label>
+            <input id="cfgPin" type="password" inputmode="numeric" maxlength="4" placeholder="Opcional (ex: 1234)" />
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;">
+            <button class="btn block" onclick="saveProfileSettings()">Salvar Conta & Pré-Natal</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Detalhes do App, Som e Aparência -->
+      <div class="card">
+        <h2>🔊 Detalhes do App, Som & Aparência</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cfgSoundProfile">Perfil de Som (Web Audio)</label>
+            <select id="cfgSoundProfile" onchange="updateAppPrefs()">
+              <option value="soft">Suave (Harmônico)</option>
+              <option value="crystal">Cristalino (Sino)</option>
+              <option value="silent">Silencioso</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgVolume">Volume do Som: <span id="volLabel">70%</span></label>
+            <input id="cfgVolume" type="range" min="0" max="100" value="70" oninput="updateAppPrefs()" style="padding:0;accent-color:var(--primary);" />
+          </div>
+          <div class="field">
+            <label for="cfgTheme">Tema Visual</label>
+            <select id="cfgTheme" onchange="updateAppPrefs()">
+              <option value="auto">Automático (Sistema)</option>
+              <option value="light">Claro</option>
+              <option value="dark">Escuro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgFontSize">Tamanho da Fonte</label>
+            <select id="cfgFontSize" onchange="updateAppPrefs()">
+              <option value="0.92">Compacto</option>
+              <option value="1">Normal</option>
+              <option value="1.12">Grande (Mais legível)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:6px;">
+          <label class="check-row" style="margin:0;flex:1;">
+            <input id="cfgHaptic" type="checkbox" onchange="updateAppPrefs()" />
+            <span>Vibração tátil (Haptic) ao tocar</span>
+          </label>
+          <button class="btn secondary small" onclick="playTone('success')">🎵 Testar Som</button>
+        </div>
+      </div>
+
+      <!-- 3. Sincronização do Casal & Backup -->
+      <div class="card">
+        <h2>🔄 Sincronização do Casal & Backup</h2>
+        <p class="muted">Compartilhe seus exames, água e diário entre o celular da gestante e do parceiro sem precisar de servidor pago.</p>
+        <div id="lastSyncInfo" class="muted" style="margin-bottom:10px;">Última sincronização: ainda não realizada.</div>
+        <div class="row" style="margin-bottom:10px;">
+          <button class="btn small" onclick="generateSyncCode()">Gerar & Copiar Código</button>
+          <button class="btn green small" onclick="sendSyncWhatsApp()">📲 Enviar no WhatsApp</button>
+          <button class="btn secondary small" onclick="exportJsonBackup()">💾 Backup .json</button>
+        </div>
+        <div class="field">
+          <label for="syncCodeBox">Colar código recebido do parceiro(a)</label>
+          <textarea id="syncCodeBox" rows="3" placeholder="Cole aqui o código de sincronização..."></textarea>
+        </div>
+        <div class="row">
+          <button class="btn purple small" onclick="importSyncCode()">Importar Código do Casal</button>
+          <label class="btn secondary small" style="margin:0;cursor:pointer;">
+            📂 Restaurar .json
+            <input type="file" accept=".json" style="display:none;" onchange="importJsonBackup(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 4. Instalar no Celular (PWA) & Sobre -->
+      <div class="card">
+        <h2>📱 Instalar no iPhone e Android (PWA)</h2>
+        <p class="muted">Quando hospedado em HTTPS (ex.: Netlify Drop ou GitHub Pages), o Ninho Pro instala direto na tela inicial e funciona offline.</p>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="stat-box">
+            <strong>🍎 iPhone (Safari)</strong>
+            <span style="display:block;margin-top:4px;">1. Abra o link no Safari.<br/>2. Toque em <b>Compartilhar</b> (quadrado com seta).<br/>3. Toque em <b>Adicionar à Tela de Início</b>.</span>
+          </div>
+          <div class="stat-box">
+            <strong>🤖 Android (Chrome)</strong>
+            <span style="display:block;margin-top:4px;">1. Abra o link no Chrome.<br/>2. Toque em <b>Instalar app</b> no banner ou menu (⋮).<br/>3. Confirme a instalação.</span>
+          </div>
+        </div>
+        <div class="between">
+          <span class="muted" id="storageStatus">Armazenamento local ativo • v2.1</span>
+          <button class="btn secondary small" onclick="downloadSelfHtml()">⬇️ Baixar cópia HTML</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav no-print" aria-label="Navegação principal">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span><span>Início</span></button>
+    <button class="nav-btn" data-tab="exams" onclick="switchTab('exams')"><span class="ico">📅</span><span>Exames</span></button>
+    <button class="nav-btn" data-tab="nutrition" onclick="switchTab('nutrition')"><span class="ico">🥗</span><span>Nutrição</span></button>
+    <button class="nav-btn" data-tab="symptoms" onclick="switchTab('symptoms')"><span class="ico">🩺</span><span>Sintomas</span></button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span class="ico">⚙️</span><span>Ajustes</span></button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+const STORAGE_KEY = 'ninho_pro_v2_1_state';
+const AVATAR_PALETTE = [
+  'linear-gradient(135deg,#f43f7e,#be1250)',
+  'linear-gradient(135deg,#7c3aed,#4f46e5)',
+  'linear-gradient(135deg,#0ea5e9,#2563eb)',
+  'linear-gradient(135deg,#10b981,#047857)',
+  'linear-gradient(135deg,#f59e0b,#d97706)'
+];
+
+const DEFAULT_STATE = {
+  profile: {
+    momName: 'Carla Beatriz',
+    partnerName: 'Paulo',
+    babyNick: 'Nosso Bebê',
+    email: '',
+    defaultRole: 'gestante',
+    avatarColor: AVATAR_PALETTE[0],
+    usgDate: '2026-12-30',
+    usgWeeks: 6,
+    usgDays: 1,
+    doctor: '',
+    doctorPhone: '',
+    hospital: '',
+    pin: ''
+  },
+  prefs: {
+    soundProfile: 'soft',
+    volume: 70,
+    theme: 'auto',
+    fontSize: '1',
+    haptic: true
+  },
+  activeRole: 'gestante',
+  exams: [
+    {
+      id: 'ex-usg-1',
+      title: 'Ultrassom Transvaginal (Datação Inicial)',
+      date: '2026-12-30',
+      time: '10:27',
+      place: 'Clínica Genesis',
+      coverage: 'Particular',
+      cost: 0,
+      notes: 'CCN 0,47 cm • IG 6s1d ± 4d • BCF 118 bpm • DPP 24/08/2027',
+      done: true
+    }
+  ],
+  checklistDone: {},
+  waterByDate: {},
+  habitsByDate: {},
+  symptoms: [],
+  lastSync: null
+};
+
+const WEEK_DATA = {
+  4: { emoji: '🌱', size: '~0,2 cm (semente de papoula)', baby: 'Implantação concluída e formação inicial do disco embrionário.', focus: 'Confirmação e ácido fólico', mom: 'Atraso menstrual, cólicas leves e sensibilidade nos seios.' },
+  5: { emoji: '🫘', size: '~0,3 cm (semente de gergelim)', baby: 'Tubo neural e estrutura inicial do coração começam a se formar.', focus: 'Agendar 1ª consulta de pré-natal', mom: 'Cansaço inicial e aumento da frequência urinária.' },
+  6: { emoji: '🫘', size: '~0,47 cm (grão de lentilha)', baby: 'Batimentos cardíacos já detectáveis (~118 bpm no exame) e brotos de braços/pernas surgindo.', focus: 'Hidratação e refeições fracionadas', mom: 'Enjoos matinais, sono intenso e olfato mais sensível são comuns.' },
+  7: { emoji: '🫐', size: '~1,0 cm (mirtilo)', baby: 'Desenvolvimento rápido do cérebro, traços faciais iniciais e cordão umbilical.', focus: 'Exames de sangue do 1º trimestre', mom: 'Náuseas podem intensificar; evitar jejum prolongado ajuda.' },
+  8: { emoji: '🫐', size: '~1,6 cm (framboesa)', baby: 'Dedinhos em formação e movimentos espontâneos microscópicos.', focus: 'Janela da Sexagem Fetal (a partir de 8s)', mom: 'Útero crescendo gradualmente; prefira roupas confortáveis.' },
+  9: { emoji: '🍇', size: '~2,3 cm (uva)', baby: 'Coração com quatro câmaras em estruturação e pálpebras se formando.', focus: 'Manter suplementação prescrita', mom: 'Oscilações de humor e cansaço ainda frequentes.' },
+  10: { emoji: '🍓', size: '~3,1 cm (morango)', baby: 'Fim da fase embrionária e início da fase fetal; órgãos vitais já posicionados.', focus: 'Janela do NIPT (a partir de 10s)', mom: 'Volume sanguíneo aumentando; atenção à ingestão de água.' },
+  11: { emoji: '🍋', size: '~4,1 cm (figo)', baby: 'Rosto mais definido e início da janela do morfológico de 1º trimestre.', focus: 'Agendar Morfológico 1º Tri (11–14s)', mom: 'Enjoos começam a estabilizar para muitas gestantes.' },
+  12: { emoji: '🍋', size: '~5,4 cm (limão pequeno)', baby: 'Reflexos ativos; transluscência nucal pode ser avaliada no ultrassom.', focus: 'Ultrassom Morfológico 1º Trimestre', mom: 'Menor pressão na bexiga nas próximas semanas.' },
+  13: { emoji: '🍑', size: '~7,4 cm (pêssego)', baby: 'Impressões digitais surgindo e cordas vocais em desenvolvimento.', focus: 'Fechamento do 1º trimestre', mom: 'Energia costuma melhorar gradualmente.' },
+  16: { emoji: '🥑', size: '~11,6 cm (abacate)', baby: 'Genitália externa bem formada — excelente confiabilidade para confirmar sexo no ultrassom.', focus: 'Ultrassom de 16 semanas', mom: 'Barriga começa a aparecer com mais clareza.' },
+  20: { emoji: '🍌', size: '~25 cm (banana)', baby: 'Metade da gestação! Audição se desenvolvendo e movimentos mais perceptíveis.', focus: 'Morfológico de 2º Trimestre (20–24s) + Vacina dTpa', mom: 'Possível sentir os primeiros chutes mais claros.' },
+  24: { emoji: '🌽', size: '~30 cm (espiga de milho)', baby: 'Pulmões desenvolvendo ramificações e ciclos de sono/vigília.', focus: 'Janela do TOTG / Curva Glicêmica (24–28s)', mom: 'Atenção à postura, hidratação e azia.' },
+  28: { emoji: '🍆', size: '~37 cm (berinjela)', baby: 'Início do 3º trimestre; abre os olhos e ganha camada de gordura.', focus: 'Consultas mais frequentes + Vacinas', mom: 'Monitorar inchaço, pressão e movimentos diários.' },
+  32: { emoji: '🥥', size: '~42 cm (coco)', baby: 'Praticando movimentos respiratórios e ganhando peso rapidamente.', focus: 'Preparar mala da maternidade e plano de parto', mom: 'Mais falta de ar leve ao esforço e necessidade de descanso.' },
+  36: { emoji: '🍈', size: '~47 cm (melão)', baby: 'Bebê quase a termo, encaixando-se gradualmente na pelve.', focus: 'Consultas semanais + Pesquisa de Estreptococo B', mom: 'Contrações de treinamento (Braxton Hicks) mais comuns.' },
+  40: { emoji: '🍉', size: '~51 cm (melancia)', baby: 'Pronto para nascer! Órgãos maduros para a vida fora do útero.', focus: 'Acompanhamento de sinais de trabalho de parto', mom: 'Contatos da maternidade e documentos sempre à mão.' }
+};
+
+const PRENATAL_MILESTONES = [
+  { id: 'm1', trim: 1, weekStart: 6, weekEnd: 10, title: 'Rotina Laboratorial 1º Trimestre', desc: 'Hemograma, glicemia, sorologias, urina, tipagem sanguínea.' },
+  { id: 'm2', trim: 1, weekStart: 8, weekEnd: 12, title: 'Sexagem Fetal (Opcional — Sangue)', desc: 'A partir de 8 semanas completas (aguardar +4 dias aumenta a folga).' },
+  { id: 'm3', trim: 1, weekStart: 10, weekEnd: 13, title: 'NIPT (Opcional — Sangue)', desc: 'Rastreamento genético não invasivo e confirmação do sexo.' },
+  { id: 'm4', trim: 1, weekStart: 11, weekEnd: 14, title: 'Ultrassom Morfológico de 1º Trimestre', desc: 'Translucência nucal, osso nasal e risco de pré-eclâmpsia.' },
+  { id: 'm5', trim: 2, weekStart: 16, weekEnd: 18, title: 'Ultrassom de 16 Semanas', desc: 'Acompanhamento de crescimento e alta precisão para visualizar sexo.' },
+  { id: 'm6', trim: 2, weekStart: 20, weekEnd: 24, title: 'Ultrassom Morfológico de 2º Trimestre', desc: 'Avaliação anatômica detalhada de órgãos e placenta.' },
+  { id: 'm7', trim: 2, weekStart: 20, weekEnd: 36, title: 'Vacina dTpa (Coqueluche)', desc: 'Recomendada a cada gestação a partir da 20ª semana.' },
+  { id: 'm8', trim: 2, weekStart: 24, weekEnd: 28, title: 'TOTG 75g (Curva Glicêmica)', desc: 'Rastreamento de diabetes gestacional.' },
+  { id: 'm9', trim: 3, weekStart: 28, weekEnd: 32, title: 'Exames Laboratoriais 3º Trimestre + USG', desc: 'Reavaliação de hemoglobina, sorologias e crescimento fetal.' },
+  { id: 'm10', trim: 3, weekStart: 35, weekEnd: 37, title: 'Pesquisa de Estreptococo do Grupo B', desc: 'Swab vaginal/anal para prevenção neonatal no parto.' }
+];
+
+const DAILY_HABITS = [
+  'Tomar vitamina/suplemento prescrito no pré-natal',
+  'Fracionar refeições (a cada 3 horas) para evitar enjoo/azia',
+  'Incluir proteína e vegetais verde-escuros no almoço/jantar',
+  'Caminhada leve ou alongamento (se liberado pelo obstetra)',
+  'Descanso / sono de qualidade'
+];
+
+const NUTRITION_GUIDE = {
+  1: {
+    nutrients: ['Ácido Fólico / Metilfolato (tubo neural)', 'Vitamina B6 e gengibre (apoio contra enjoos)', 'Ferro e Vitamina C', 'Hidratação fracionada'],
+    menu: [
+      'Café: Pão integral com ovo bem cozido + fruta fresca (banana ou maçã).',
+      'Lanche: Castanhas ou bolacha integral (ajuda em caso de náusea).',
+      'Almoço: Arroz, feijão, frango grelhado, couve refogada e salada bem higienizada com limão.',
+      'Jantar: Sopa de legumes com carne bem cozida ou omelete bem passado.'
+    ]
+  },
+  2: {
+    nutrients: ['Cálcio e Vitamina D (formação óssea)', 'Ômega-3 DHA (desenvolvimento cerebral e visual)', 'Proteínas de alto valor biológico', 'Fibras contra constipação'],
+    menu: [
+      'Café: Iogurte pasteurizado com aveia, chia e mamão.',
+      'Lanche: Sanduíche natural de queijo pasteurizado ou fruta com pasta de amendoim.',
+      'Almoço: Peixe assado (salmão/sardinha), arroz integral, lentilha e brócolis.',
+      'Jantar: Wrap integral de frango desfiado com legumes assados.'
+    ]
+  },
+  3: {
+    nutrients: ['Ferro (prevenção de anemia no parto)', 'Proteínas e energia para ganho de peso fetal', 'Porções menores para reduzir azia', 'Potássio e água contra inchaço'],
+    menu: [
+      'Café: Vitamina de abacate ou banana com leite pasteurizado + torrada integral.',
+      'Lanche: Fruta rica em água (melancia/pera) + queijo branco.',
+      'Almoço: Carne magra bem cozida, purê de batata-doce, feijão e espinafre.',
+      'Jantar leve (2h antes de deitar): Caldo de abóbora com frango ou tapioca com ovo.'
+    ]
+  }
+};
+
+const PARTNER_MISSIONS = {
+  1: [
+    'Garantir que a geladeira tenha lanches rápidos (frutas, bolachas, água gelada) para aliviar enjoos.',
+    'Ajudar a organizar a pasta de exames e acompanhar as primeiras consultas de pré-natal.',
+    'Assumir tarefas com cheiros fortes (lixo, fritura, limpeza pesada) que disparam náuseas.',
+    'Lembrar de validar os sentimentos dela: cansaço no 1º trimestre é real e intenso.'
+  ],
+  2: [
+    'Agendar juntos o ultrassom de 16s e o morfológico do 2º trimestre com antecedência.',
+    'Planejar orçamento e lista essencial do enxoval sem pressa.',
+    'Fazer massagem nos pés/lombar ao fim do dia e estimular caminhadas leves juntos.'
+  ],
+  3: [
+    'Deixar a rota para a maternidade testada e telefones de emergência salvos nos favoritos.',
+    'Montar juntos a mala da maternidade e conferir documentos e cartão do pré-natal.',
+    'Ajudar no descanso e na divisão da rotina da casa na reta final.'
+  ]
+};
+
+let state = loadState();
+let deferredInstallPrompt = null;
+let audioCtx = null;
+
+function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return deepClone(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    return {
+      ...deepClone(DEFAULT_STATE),
+      ...parsed,
+      profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+      prefs: { ...DEFAULT_STATE.prefs, ...(parsed.prefs || {}) }
+    };
+  } catch (e) {
+    return deepClone(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn('Erro ao salvar estado:', e);
+  }
+}
+
+// Local-timezone-safe date helpers (zero -03:00 shift bugs)
+function parseLocalDate(str) {
+  const [y, m, d] = (str || '2026-12-30').split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+function formatDateBR(date) {
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const yyyy = date.getFullYear();
+  return `${dd}/${mm}/${yyyy}`;
+}
+function formatDateISO(date) {
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  return `${date.getFullYear()}-${mm}-${dd}`;
+}
+function addDays(date, days) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  d.setDate(d.getDate() + days);
+  return d;
+}
+function todayLocal() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function getGestationInfo() {
+  const refDate = parseLocalDate(state.profile.usgDate);
+  const refTotalDays = (Number(state.profile.usgWeeks) || 6) * 7 + (Number(state.profile.usgDays) || 1);
+  const lmpDate = addDays(refDate, -refTotalDays); // 0s0d
+  const dppDate = addDays(lmpDate, 280); // 40s0d
+  const today = todayLocal();
+  const diffDays = Math.round((today - lmpDate) / 86400000);
+  const clampedDays = Math.max(0, Math.min(294, diffDays));
+  const weeks = Math.floor(clampedDays / 7);
+  const days = clampedDays % 7;
+  const daysLeft = Math.max(0, Math.round((dppDate - today) / 86400000));
+  const percent = Math.max(0, Math.min(100, Math.round((clampedDays / 280) * 100)));
+  const trimester = weeks < 14 ? 1 : (weeks < 28 ? 2 : 3);
+  const weekdays = ['domingos', 'segundas-feiras', 'terças-feiras', 'quartas-feiras', 'quintas-feiras', 'sextas-feiras', 'sábados'];
+  const turnDay = weekdays[lmpDate.getDay()];
+  return { lmpDate, dppDate, weeks, days, totalDays: clampedDays, daysLeft, percent, trimester, turnDay };
+}
+
+function getWeekSnapshot(week) {
+  if (WEEK_DATA[week]) return WEEK_DATA[week];
+  const keys = Object.keys(WEEK_DATA).map(Number).sort((a, b) => a - b);
+  let chosen = keys[0];
+  for (const k of keys) { if (k <= week) chosen = k; }
+  return WEEK_DATA[chosen];
+}
+
+// Sound & Haptic engine
+function playTone(type = 'tap') {
+  if (state.prefs.haptic && navigator.vibrate) {
+    navigator.vibrate(type === 'alert' ? [40, 30, 40] : 12);
+  }
+  if (state.prefs.soundProfile === 'silent' || Number(state.prefs.volume) <= 0) return;
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const vol = (Number(state.prefs.volume) / 100) * 0.14;
+    osc.type = state.prefs.soundProfile === 'crystal' ? 'triangle' : 'sine';
+    const now = audioCtx.currentTime;
+    if (type === 'success') {
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+    } else if (type === 'alert') {
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.setValueAtTime(349.23, now + 0.12);
+    } else {
+      osc.frequency.setValueAtTime(620, now);
+    }
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.24);
+  } catch (e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// Theme & visual prefs
+function applyPrefs() {
+  let theme = state.prefs.theme;
+  if (theme === 'auto') {
+    theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.style.setProperty('--font-scale', state.prefs.fontSize || '1');
+}
+
+function switchTab(tabId) {
+  playTone('tap');
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setRole(role) {
+  state.activeRole = role;
+  saveState();
+  playTone('tap');
+  renderAll();
+}
+
+// Render Header & Home
+function renderHome() {
+  const g = getGestationInfo();
+  const snap = getWeekSnapshot(Math.max(4, Math.min(40, g.weeks)));
+  const isPartner = state.activeRole === 'parceiro';
+
+  document.getElementById('roleGestante').classList.toggle('active', !isPartner);
+  document.getElementById('roleParceiro').classList.toggle('active', isPartner);
+
+  const initials = (state.profile.momName || 'NP').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'NP';
+  const av = document.getElementById('headerAvatar');
+  av.textContent = initials;
+  av.style.background = state.profile.avatarColor || AVATAR_PALETTE[0];
+
+  document.getElementById('headerTitle').textContent = state.profile.babyNick ? `Ninho Pro • ${state.profile.babyNick}` : 'Ninho Pro';
+  document.getElementById('headerSub').textContent = `${g.weeks}s${g.days}d • DPP ${formatDateBR(g.dppDate)}`;
+
+  const hero = document.getElementById('heroCard');
+  hero.classList.toggle('partner-mode', isPartner);
+  document.getElementById('heroBadge').textContent = `${g.trimester}º Trimestre • Modo ${isPartner ? 'Parceiro' : 'Gestante'}`;
+  document.getElementById('heroWeekTitle').textContent = `${g.weeks} semana${g.weeks === 1 ? '' : 's'} e ${g.days} dia${g.days === 1 ? '' : 's'}`;
+  document.getElementById('heroDppText').textContent = `DPP: ${formatDateBR(g.dppDate)} • Virada às ${g.turnDay}`;
+  document.getElementById('heroFruitEmoji').textContent = snap.emoji;
+  document.getElementById('heroSizeText').textContent = snap.size.split('(')[0].trim();
+  document.getElementById('heroProgress').style.width = g.percent + '%';
+  document.getElementById('heroPercent').textContent = `${g.percent}% concluído`;
+  document.getElementById('heroDaysLeft').textContent = `Faltam ~${g.daysLeft} dias`;
+
+  // Partner card
+  const pCard = document.getElementById('partnerMissionCard');
+  pCard.style.display = isPartner ? 'block' : 'none';
+  const missions = PARTNER_MISSIONS[g.trimester] || PARTNER_MISSIONS[1];
+  document.getElementById('partnerMissionList').innerHTML = missions.map(m => `<div class="list-item" style="margin-bottom:6px;">🤝 ${m}</div>`).join('');
+
+  // Quick stats
+  const pendingExams = state.exams.filter(e => !e.done).sort((a, b) => a.date.localeCompare(b.date));
+  document.getElementById('homeNextExam').textContent = pendingExams.length
+    ? `${pendingExams[0].title} (${formatDateBR(parseLocalDate(pendingExams[0].date))})`
+    : 'Nenhum pendente';
+
+  const todayKey = formatDateISO(todayLocal());
+  const cups = state.waterByDate[todayKey] || 0;
+  document.getElementById('homeWaterStat').textContent = `${cups * 250} / 2.500 ml`;
+  document.getElementById('homeSymptomCount').textContent = `${state.symptoms.length} registro${state.symptoms.length === 1 ? '' : 's'}`;
+
+  const slider = document.getElementById('weekSlider');
+  if (!slider.dataset.userTouched) {
+    const wVal = Math.max(4, Math.min(40, g.weeks));
+    slider.value = wVal;
+    renderExplorer(wVal);
+  }
+}
+
+function renderExplorer(week) {
+  const g = getGestationInfo();
+  const snap = getWeekSnapshot(week);
+  const wStart = addDays(g.lmpDate, week * 7);
+  const wEnd = addDays(wStart, 6);
+  document.getElementById('explorerLabel').textContent = `Semana ${week}`;
+  document.getElementById('explorerDates').textContent = `${formatDateBR(wStart)} a ${formatDateBR(wEnd)}`;
+  document.getElementById('explorerBabySize').textContent = `${snap.emoji} ${snap.size}`;
+  document.getElementById('explorerBabyDesc').textContent = snap.baby;
+  document.getElementById('explorerMomFocus').textContent = snap.focus;
+  document.getElementById('explorerMomDesc').textContent = snap.mom;
+}
+
+function resetExplorerToCurrent() {
+  const g = getGestationInfo();
+  const wVal = Math.max(4, Math.min(40, g.weeks));
+  document.getElementById('weekSlider').value = wVal;
+  renderExplorer(wVal);
+  playTone('tap');
+}
+
+// Exams & Checklist
+function setExamSubtab(sub) {
+  document.getElementById('exSubAgenda').classList.toggle('active', sub === 'agenda');
+  document.getElementById('exSubChecklist').classList.toggle('active', sub === 'checklist');
+  document.getElementById('examsAgendaView').style.display = sub === 'agenda' ? 'block' : 'none';
+  document.getElementById('examsChecklistView').style.display = sub === 'checklist' ? 'block' : 'none';
+  playTone('tap');
+}
+
+function addExam() {
+  const title = document.getElementById('examTitle').value.trim();
+  const date = document.getElementById('examDate').value;
+  if (!title || !date) { showToast('Preencha o nome do exame e a data.'); return; }
+  state.exams.push({
+    id: 'ex-' + Date.now(),
+    title,
+    date,
+    time: document.getElementById('examTime').value || '08:00',
+    place: document.getElementById('examPlace').value.trim(),
+    coverage: document.getElementById('examCoverage').value,
+    cost: parseFloat(document.getElementById('examCost').value) || 0,
+    notes: document.getElementById('examNotes').value.trim(),
+    done: false
+  });
+  saveState();
+  document.getElementById('examTitle').value = '';
+  document.getElementById('examNotes').value = '';
+  document.getElementById('examCost').value = '';
+  playTone('success');
+  showToast('Exame salvo na agenda!');
+  renderAll();
+}
+
+function toggleExamDone(id) {
+  const ex = state.exams.find(e => e.id === id);
+  if (ex) { ex.done = !ex.done; saveState(); playTone('tap'); renderAll(); }
+}
+
+function deleteExam(id) {
+  state.exams = state.exams.filter(e => e.id !== id);
+  saveState();
+  playTone('tap');
+  renderAll();
+}
+
+function buildIcs(events) {
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ninho Pro//Gestacao//PT-BR', 'CALSCALE:GREGORIAN'];
+  events.forEach(ev => {
+    const dt = ev.date.replace(/-/g, '');
+    const tm = (ev.time || '08:00').replace(':', '') + '00';
+    const endHour = String(Math.min(23, Number((ev.time || '08:00').split(':')[0]) + 1)).padStart(2, '0');
+    const endTm = endHour + (ev.time || '08:00').split(':')[1] + '00';
+    lines.push('BEGIN:VEVENT');
+    lines.push(`UID:${ev.id}@ninhopro.app`);
+    lines.push(`DTSTART:${dt}T${tm}`);
+    lines.push(`DTEND:${dt}T${endTm}`);
+    lines.push(`SUMMARY:${ev.title.replace(/[,;]/g, ' ')}`);
+    if (ev.place) lines.push(`LOCATION:${ev.place.replace(/[,;]/g, ' ')}`);
+    lines.push(`DESCRIPTION:${(ev.notes || 'Exame do pré-natal - Ninho Pro').replace(/\n/g, ' ')}`);
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
+}
+
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function exportSingleExamIcs(id) {
+  const ev = state.exams.find(e => e.id === id);
+  if (!ev) return;
+  downloadBlob(buildIcs([ev]), `${ev.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.ics`, 'text/calendar;charset=utf-8');
+  showToast('Evento .ics baixado!');
+}
+
+function exportAllExamsIcs() {
+  const upcoming = state.exams.filter(e => !e.done);
+  if (!upcoming.length) { showToast('Nenhum exame pendente para exportar.'); return; }
+  downloadBlob(buildIcs(upcoming), 'ninho-pro-exames.ics', 'text/calendar;charset=utf-8');
+  showToast('Agenda completa (.ics) exportada!');
+}
+
+function renderExams() {
+  const q = (document.getElementById('examSearch').value || '').toLowerCase();
+  const f = document.getElementById('examFilter').value;
+  const total = state.exams.reduce((s, e) => s + (Number(e.cost) || 0), 0);
+  document.getElementById('examTotalCost').textContent = `Total: R$ ${total.toFixed(2).replace('.', ',')}`;
+
+  const filtered = state.exams
+    .filter(e => {
+      const matchQ = !q || e.title.toLowerCase().includes(q) || (e.place || '').toLowerCase().includes(q);
+      const matchF = f === 'all' || (f === 'pending' && !e.done) || (f === 'done' && e.done) || e.coverage === f;
+      return matchQ && matchF;
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  const el = document.getElementById('examsList');
+  if (!filtered.length) {
+    el.innerHTML = '<p class="muted">Nenhuma marcação encontrada para o filtro selecionado.</p>';
+  } else {
+    el.innerHTML = filtered.map(e => `
+      <div class="list-item ${e.done ? 'done' : ''}">
+        <div class="between">
+          <div>
+            <strong>${e.done ? '✅ ' : '📌 '}${e.title}</strong>
+            <div class="muted">${formatDateBR(parseLocalDate(e.date))} às ${e.time || '08:00'}${e.place ? ' • ' + e.place : ''}</div>
+          </div>
+          <span class="pill ${e.coverage === 'SUS' ? 'green' : (e.coverage === 'Plano' ? 'purple' : 'amber')}">${e.coverage}${e.cost ? ' • R$ ' + Number(e.cost).toFixed(2).replace('.', ',') : ''}</span>
+        </div>
+        ${e.notes ? `<p class="muted" style="margin:6px 0 8px;">${e.notes}</p>` : ''}
+        <div class="row" style="margin-top:8px;">
+          <button class="btn secondary small" onclick="toggleExamDone('${e.id}')">${e.done ? 'Reabrir' : 'Marcar realizado'}</button>
+          <button class="btn secondary small" onclick="exportSingleExamIcs('${e.id}')">📆 .ics</button>
+          <button class="btn secondary small" onclick="deleteExam('${e.id}')">🗑️ Excluir</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Checklist pré-natal
+  const g = getGestationInfo();
+  document.getElementById('prenatalChecklist').innerHTML = PRENATAL_MILESTONES.map(m => {
+    const dStart = addDays(g.lmpDate, m.weekStart * 7);
+    const dEnd = addDays(g.lmpDate, m.weekEnd * 7);
+    const checked = !!state.checklistDone[m.id];
+    const isNow = g.weeks >= m.weekStart && g.weeks <= m.weekEnd;
+    return `
+      <div class="list-item ${checked ? 'done' : ''}">
+        <div class="between">
+          <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;color:var(--text);">
+            <input type="checkbox" style="width:18px;height:18px;accent-color:var(--primary);" ${checked ? 'checked' : ''} onchange="toggleMilestone('${m.id}')" />
+            <span><strong>${m.title}</strong></span>
+          </label>
+          <span class="pill ${isNow ? 'green' : ''}">${m.trim}º Tri • ${m.weekStart}–${m.weekEnd}s</span>
+        </div>
+        <p class="muted" style="margin:6px 0;">${m.desc}</p>
+        <div class="between">
+          <small class="muted">Janela: ${formatDateBR(dStart)} a ${formatDateBR(dEnd)}</small>
+          <button class="btn secondary small" onclick="prefillExam('${m.title.replace(/'/g, '')}', '${formatDateISO(dStart)}')">+ Agendar</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleMilestone(id) {
+  state.checklistDone[id] = !state.checklistDone[id];
+  saveState();
+  playTone('tap');
+  renderExams();
+}
+
+function prefillExam(title, isoDate) {
+  setExamSubtab('agenda');
+  document.getElementById('examTitle').value = title;
+  document.getElementById('examDate').value = isoDate;
+  showToast('Preenchido! Ajuste horário/local e salve.');
+}
+
+// Nutrition
+function renderNutrition() {
+  const todayKey = formatDateISO(todayLocal());
+  const cups = state.waterByDate[todayKey] || 0;
+  document.getElementById('waterMlBadge').textContent = `${cups * 250} ml (${cups}/10)`;
+  const grid = document.getElementById('waterGrid');
+  grid.innerHTML = Array.from({ length: 10 }, (_, i) => {
+    const idx = i + 1;
+    return `<button class="cup-btn ${idx <= cups ? 'filled' : ''}" onclick="setWater(${idx})">💧 ${idx * 250}</button>`;
+  }).join('');
+
+  const habits = state.habitsByDate[todayKey] || {};
+  document.getElementById('dailyHabitsList').innerHTML = DAILY_HABITS.map((h, i) => `
+    <label class="check-row">
+      <input type="checkbox" ${habits[i] ? 'checked' : ''} onchange="toggleHabit(${i})" />
+      <span>${h}</span>
+    </label>
+  `).join('');
+
+  renderNutritionGuide();
+}
+
+function setWater(cups) {
+  const todayKey = formatDateISO(todayLocal());
+  state.waterByDate[todayKey] = Math.max(0, Math.min(12, cups));
+  saveState();
+  playTone('success');
+  renderHome();
+  renderNutrition();
+}
+function addWaterCup() {
+  const todayKey = formatDateISO(todayLocal());
+  setWater((state.waterByDate[todayKey] || 0) + 1);
+}
+function toggleHabit(idx) {
+  const todayKey = formatDateISO(todayLocal());
+  if (!state.habitsByDate[todayKey]) state.habitsByDate[todayKey] = {};
+  state.habitsByDate[todayKey][idx] = !state.habitsByDate[todayKey][idx];
+  saveState();
+  playTone('tap');
+}
+
+function renderNutritionGuide() {
+  const trim = Number(document.getElementById('nutriTrimSelect').value) || 1;
+  const data = NUTRITION_GUIDE[trim];
+  document.getElementById('nutritionGuideBody').innerHTML = `
+    <div style="margin-bottom:10px;">
+      <strong>Nutrientes prioritários:</strong>
+      <div class="row" style="margin-top:6px;">${data.nutrients.map(n => `<span class="pill green">${n}</span>`).join('')}</div>
+    </div>
+    <strong>Sugestão prática de cardápio:</strong>
+    <ul style="margin:6px 0 0;padding-left:18px;font-size:0.9rem;color:var(--muted);">
+      ${data.menu.map(item => `<li>${item}</li>`).join('')}
+    </ul>
+  `;
+}
+
+// Symptoms & Triage
+function evaluateTriage(type, severity) {
+  const redTypes = ['Sangramento vaginal', 'Febre ≥ 37,8 °C', 'Dor de cabeça intensa / Visão turva', 'Perda de líquido', 'Vômitos frequentes (sem segurar líquidos)'];
+  if (redTypes.includes(type) || (severity === 'forte' && type.includes('Dor abdominal'))) {
+    return { level: 'red', label: 'Vermelho — Avaliação Imediata', msg: 'Sintoma de alerta: entre em contato com o obstetra ou procure pronto atendimento obstétrico.' };
+  }
+  if (severity === 'forte' || type === 'Dor abdominal moderada persistente') {
+    return { level: 'amber', label: 'Amarelo — Atenção / Avisar Obstetra', msg: 'Observe a evolução nas próximas horas e comunique a equipe de pré-natal se persistir ou piorar.' };
+  }
+  return { level: 'green', label: 'Verde — Comum na Fase', msg: 'Frequentemente esperado nesta etapa. Mantenha hidratação, descanso e anote para comentar na consulta.' };
+}
+
+function addSymptom() {
+  const type = document.getElementById('symType').value;
+  const severity = document.getElementById('symSeverity').value;
+  const notes = document.getElementById('symNotes').value.trim();
+  const triage = evaluateTriage(type, severity);
+  const g = getGestationInfo();
+  state.symptoms.unshift({
+    id: 'sym-' + Date.now(),
+    date: formatDateISO(todayLocal()),
+    time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+    ig: `${g.weeks}s${g.days}d`,
+    type, severity, notes, triage
+  });
+  saveState();
+  document.getElementById('symNotes').value = '';
+  playTone(triage.level === 'red' ? 'alert' : 'success');
+
+  const box = document.getElementById('lastTriageBox');
+  box.style.display = 'block';
+  box.innerHTML = `<div class="alert-box ${triage.level}"><strong>${triage.label}</strong><div style="font-size:0.88rem;margin-top:4px;">${triage.msg}</div></div>`;
+  renderAll();
+}
+
+function deleteSymptom(id) {
+  state.symptoms = state.symptoms.filter(s => s.id !== id);
+  saveState();
+  renderAll();
+}
+
+function renderSymptoms() {
+  const g = getGestationInfo();
+  const qs = g.trimester === 1
+    ? ['Qual a dose ideal de ácido fólico/metilfolato e vitaminas para mim?', 'Quando devo agendar o ultrassom morfológico do 1º trimestre?', 'Quais medicamentos seguros posso usar em caso de enjoo ou dor de cabeça?']
+    : g.trimester === 2
+    ? ['Como está a posição da placenta e o crescimento no morfológico?', 'Quando devo fazer a curva glicêmica (TOTG) e tomar a vacina dTpa?', 'Quais atividades físicas estão liberadas para mim agora?']
+    : ['Qual o plano de parto e quando ir para a maternidade?', 'Como acompanhar os movimentos fetais diariamente?', 'Quando realizar o exame de Estreptococo B e as próximas consultas?'];
+  document.getElementById('smartQuestions').innerHTML = qs.map(q => `<li>${q}</li>`).join('');
+
+  const el = document.getElementById('symptomsList');
+  if (!state.symptoms.length) {
+    el.innerHTML = '<p class="muted">Nenhum sintoma registrado ainda.</p>';
+  } else {
+    el.innerHTML = state.symptoms.map(s => `
+      <div class="list-item">
+        <div class="between">
+          <strong>${s.type}</strong>
+          <span class="pill ${s.triage.level}">${s.triage.label.split('—')[0].trim()}</span>
+        </div>
+        <div class="muted">${formatDateBR(parseLocalDate(s.date))} às ${s.time} • IG ${s.ig} • Intensidade: ${s.severity}</div>
+        ${s.notes ? `<p style="margin:6px 0 6px;font-size:0.9rem;">${s.notes}</p>` : ''}
+        <button class="btn secondary small" onclick="deleteSymptom('${s.id}')">Remover</button>
+      </div>
+    `).join('');
+  }
+}
+
+function copyDossier() {
+  const g = getGestationInfo();
+  const lines = [
+    `*DOSSIÊ PRÉ-NATAL — NINHO PRO*`,
+    `Gestante: ${state.profile.momName}`,
+    `IG atual: ${g.weeks}s${g.days}d | DPP: ${formatDateBR(g.dppDate)}`,
+    ``,
+    `*Últimos Sintomas:*`,
+    ...(state.symptoms.slice(0, 8).map(s => `- ${formatDateBR(parseLocalDate(s.date))} (${s.ig}): ${s.type} [${s.severity}] ${s.notes ? '— ' + s.notes : ''}`)),
+    ...(state.symptoms.length ? [] : ['- Sem registros recentes']),
+    ``,
+    `*Próximos Exames:*`,
+    ...(state.exams.filter(e => !e.done).slice(0, 5).map(e => `- ${formatDateBR(parseLocalDate(e.date))}: ${e.title}`))
+  ];
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    playTone('success');
+    showToast('Dossiê copiado para colar no WhatsApp!');
+  }).catch(() => showToast('Não foi possível copiar automaticamente.'));
+}
+
+// Settings & Sync
+function renderSettings() {
+  const p = state.profile;
+  document.getElementById('cfgMomName').value = p.momName;
+  document.getElementById('cfgPartnerName').value = p.partnerName;
+  document.getElementById('cfgBabyNick').value = p.babyNick;
+  document.getElementById('cfgEmail').value = p.email;
+  document.getElementById('cfgDefaultRole').value = p.defaultRole;
+  document.getElementById('cfgUsgDate').value = p.usgDate;
+  document.getElementById('cfgUsgWeeks').value = p.usgWeeks;
+  document.getElementById('cfgUsgDays').value = p.usgDays;
+  document.getElementById('cfgDoctor').value = p.doctor;
+  document.getElementById('cfgDoctorPhone').value = p.doctorPhone;
+  document.getElementById('cfgHospital').value = p.hospital;
+  document.getElementById('cfgPin').value = p.pin;
+
+  document.getElementById('avatarColors').innerHTML = AVATAR_PALETTE.map(c => `
+    <button type="button" class="color-dot ${p.avatarColor === c ? 'selected' : ''}" style="background:${c};" onclick="selectAvatarColor('${c}')"></button>
+  `).join('');
+
+  document.getElementById('cfgSoundProfile').value = state.prefs.soundProfile;
+  document.getElementById('cfgVolume').value = state.prefs.volume;
+  document.getElementById('volLabel').textContent = state.prefs.volume + '%';
+  document.getElementById('cfgTheme').value = state.prefs.theme;
+  document.getElementById('cfgFontSize').value = state.prefs.fontSize;
+  document.getElementById('cfgHaptic').checked = !!state.prefs.haptic;
+
+  document.getElementById('lastSyncInfo').textContent = state.lastSync
+    ? `Última sincronização: ${state.lastSync}`
+    : 'Última sincronização: ainda não realizada.';
+
+  const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
+  document.getElementById('storageStatus').textContent = `Armazenamento local: ${(bytes / 1024).toFixed(1)} KB • v2.1`;
+}
+
+function selectAvatarColor(color) {
+  state.profile.avatarColor = color;
+  saveState();
+  renderAll();
+}
+
+function saveProfileSettings() {
+  const pin = document.getElementById('cfgPin').value.trim();
+  if (pin && !/^\d{4}$/.test(pin)) { showToast('O PIN deve ter exatamente 4 números.'); return; }
+  state.profile.momName = document.getElementById('cfgMomName').value.trim() || 'Gestante';
+  state.profile.partnerName = document.getElementById('cfgPartnerName').value.trim();
+  state.profile.babyNick = document.getElementById('cfgBabyNick').value.trim();
+  state.profile.email = document.getElementById('cfgEmail').value.trim();
+  state.profile.defaultRole = document.getElementById('cfgDefaultRole').value;
+  state.profile.usgDate = document.getElementById('cfgUsgDate').value || '2026-12-30';
+  state.profile.usgWeeks = Number(document.getElementById('cfgUsgWeeks').value) || 6;
+  state.profile.usgDays = Number(document.getElementById('cfgUsgDays').value) || 0;
+  state.profile.doctor = document.getElementById('cfgDoctor').value.trim();
+  state.profile.doctorPhone = document.getElementById('cfgDoctorPhone').value.trim();
+  state.profile.hospital = document.getElementById('cfgHospital').value.trim();
+  state.profile.pin = pin;
+  saveState();
+  playTone('success');
+  showToast('Configurações salvas e datas recalculadas!');
+  renderAll();
+}
+
+function updateAppPrefs() {
+  state.prefs.soundProfile = document.getElementById('cfgSoundProfile').value;
+  state.prefs.volume = Number(document.getElementById('cfgVolume').value);
+  document.getElementById('volLabel').textContent = state.prefs.volume + '%';
+  state.prefs.theme = document.getElementById('cfgTheme').value;
+  state.prefs.fontSize = document.getElementById('cfgFontSize').value;
+  state.prefs.haptic = document.getElementById('cfgHaptic').checked;
+  saveState();
+  applyPrefs();
+}
+
+function encodeUTF8Base64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin);
+}
+function decodeUTF8Base64(b64) {
+  const bin = atob(b64.trim());
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function generateSyncCode() {
+  const code = 'NINHO2:' + encodeUTF8Base64(JSON.stringify(state));
+  document.getElementById('syncCodeBox').value = code;
+  state.lastSync = new Date().toLocaleString('pt-BR');
+  saveState();
+  renderSettings();
+  navigator.clipboard.writeText(code).then(() => {
+    playTone('success');
+    showToast('Código copiado! Envie para o outro celular.');
+  }).catch(() => showToast('Código gerado na caixa abaixo!'));
+  return code;
+}
+
+function sendSyncWhatsApp() {
+  const code = generateSyncCode();
+  const msg = `Código de sincronização do Ninho Pro (cole em Ajustes > Sincronização do Casal):\n\n${code}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function importSyncCode() {
+  const raw = document.getElementById('syncCodeBox').value.trim();
+  if (!raw) { showToast('Cole o código antes de importar.'); return; }
+  try {
+    const clean = raw.replace(/^NINHO2:/, '');
+    const parsed = JSON.parse(decodeUTF8Base64(clean));
+    if (!parsed || !parsed.profile) throw new Error('Inválido');
+    state = { ...deepClone(DEFAULT_STATE), ...parsed };
+    state.lastSync = new Date().toLocaleString('pt-BR');
+    saveState();
+    applyPrefs();
+    renderAll();
+    playTone('success');
+    showToast('Dados sincronizados com sucesso!');
+  } catch (e) {
+    showToast('Código inválido ou incompleto.');
+  }
+}
+
+function exportJsonBackup() {
+  downloadBlob(JSON.stringify(state, null, 2), `ninho-pro-backup-${formatDateISO(todayLocal())}.json`, 'application/json');
+  showToast('Backup .json baixado!');
+}
+
+function importJsonBackup(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      state = { ...deepClone(DEFAULT_STATE), ...parsed };
+      saveState();
+      applyPrefs();
+      renderAll();
+      playTone('success');
+      showToast('Backup restaurado!');
+    } catch (e) { showToast('Arquivo JSON inválido.'); }
+  };
+  reader.readAsText(file);
+}
+
+function downloadSelfHtml() {
+  downloadBlob('<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'index.html', 'text/html;charset=utf-8');
+  showToast('Arquivo HTML baixado!');
+}
+
+// SOS Modal
+function openSos() {
+  playTone('alert');
+  const p = state.profile;
+  const phoneClean = (p.doctorPhone || '').replace(/\D/g, '');
+  document.getElementById('sosContent').innerHTML = `
+    <div class="alert-box red">
+      <strong>Emergência obstétrica?</strong>
+      <div style="font-size:0.86rem;margin-top:4px;">SAMU: <b>192</b> • Bombeiros: <b>193</b></div>
+    </div>
+    <div class="stat-box" style="margin-bottom:10px;">
+      <span>Obstetra cadastrado</span>
+      <strong>${p.doctor || 'Não configurado (adicione em Ajustes)'}</strong>
+      <div class="muted">${p.doctorPhone || ''}</div>
+    </div>
+    <div class="stat-box" style="margin-bottom:12px;">
+      <span>Maternidade de referência</span>
+      <strong>${p.hospital || 'Não configurada (adicione em Ajustes)'}</strong>
+    </div>
+    <div class="row">
+      ${phoneClean ? `<a class="btn green small" href="tel:${phoneClean}">📞 Ligar p/ Obstetra</a>` : ''}
+      ${phoneClean ? `<a class="btn secondary small" target="_blank" href="https://wa.me/55${phoneClean}">💬 WhatsApp Obstetra</a>` : ''}
+      <a class="btn red small" href="tel:192">🚑 Ligar 192</a>
+    </div>
+  `;
+  document.getElementById('sosModal').classList.add('open');
+}
+function closeSos() { document.getElementById('sosModal').classList.remove('open'); }
+
+// PIN
+function checkPinLock() {
+  if (state.profile.pin && /^\d{4}$/.test(state.profile.pin)) {
+    document.getElementById('pinModal').classList.add('open');
+  }
+}
+function unlockApp() {
+  const val = document.getElementById('pinUnlockInput').value.trim();
+  if (val === state.profile.pin) {
+    document.getElementById('pinModal').classList.remove('open');
+    document.getElementById('pinError').style.display = 'none';
+    playTone('success');
+  } else {
+    document.getElementById('pinError').style.display = 'block';
+    playTone('alert');
+  }
+}
+
+// PWA Install prompt (Android Chrome)
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById('installBanner').classList.add('show');
+});
+
+async function triggerPwaInstall() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  document.getElementById('installBanner').classList.remove('show');
+}
+
+// Register Service Worker when served over HTTPS/localhost
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+function renderAll() {
+  const g = getGestationInfo();
+  document.getElementById('nutriTrimSelect').value = String(g.trimester);
+  renderHome();
+  renderExams();
+  renderNutrition();
+  renderSymptoms();
+  renderSettings();
+}
+
+// Init
+state.activeRole = state.profile.defaultRole || state.activeRole;
+applyPrefs();
+renderAll();
+checkPinLock();
+</script>
+</body>
+</html>

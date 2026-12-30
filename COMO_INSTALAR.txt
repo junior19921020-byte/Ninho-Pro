@@ -1,0 +1,26 @@
+NINHO PRO v2.1 — COMO GERAR SEU LINK PARA IPHONE E ANDROID (GRÁTIS EM 1 MINUTO)
+=============================================================================
+
+Este pacote contém todos os arquivos do aplicativo PWA pronto para instalar:
+- index.html          (App completo Ninho Pro v2.1)
+- manifest.json       (Configuração de instalação para iPhone e Android)
+- sw.js               (Funcionamento offline)
+- icon-192.png        (Ícone Android)
+- icon-512.png        (Ícone Android alta resolução)
+- apple-touch-icon.png (Ícone iPhone)
+
+PASSO 1 — GERAR O LINK PÚBLICO HTTPS (SEM PROGRAMAR)
+1. Extraia (descompacte) este arquivo ZIP em uma pasta no celular ou computador.
+2. Acesse: https://app.netlify.com/drop
+3. Arraste a pasta descompactada (contendo o index.html) para a área indicada.
+4. Em segundos, o Netlify vai gerar um link HTTPS (ex: https://seu-app.netlify.app).
+
+PASSO 2 — INSTALAR NO IPHONE (iOS)
+1. Abra o link gerado no navegador Safari.
+2. Toque no botão Compartilhar (quadrado com seta para cima).
+3. Role para baixo e toque em "Adicionar à Tela de Início" > "Adicionar".
+
+PASSO 3 — INSTALAR NO ANDROID
+1. Abra o link gerado no navegador Google Chrome.
+2. Toque no banner "Instalar agora" dentro do app (ou no menu ⋮ > "Instalar aplicativo").
+3. Pronto! O ícone do Ninho Pro aparecerá junto aos seus outros apps e funcionará offline.
